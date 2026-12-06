@@ -372,7 +372,7 @@
     const out = h("div", { class: "sim-result" });
     m.append(h("div", { class: "row center" }, h("button", { class: "btn primary big", onclick: () => {
       clearInterval(timer);
-      if (!m.classList.contains("done")) stat({ path: "esercizi-m1-chimica-consegna-simulazione-" + which, title: STAT_TITLE + "simulazione prova " + which + " consegnata", event: true });
+      if (!m.classList.contains("done")) stat({ path: "consegna-simulazione-" + which, title: "Simulazione prova " + which + " consegnata", event: true });
       m.classList.add("done");
       let ok = 0, tot = 0;
       for (const cd of cards) {
@@ -422,8 +422,6 @@
     else if (document.readyState !== "complete") pendingStats.push(o);
   }
   window.addEventListener("load", () => { while (pendingStats.length) stat(pendingStats.shift()); });
-  // Stesso contatore della homepage: tutti i percorsi iniziano con /esercizi-m1-chimica.
-  const STAT_BASE = "/esercizi-m1-chimica", STAT_TITLE = "Eserciziario M1 Chimica · ";
   function statPage(hsh) {
     let mm, path = "/", title = "Indice";
     if ((mm = hsh.match(/^cap\/(\d+)/))) {
@@ -431,7 +429,7 @@
       path = "/cap/" + mm[1]; title = "Cap. " + mm[1] + (c ? " – " + c.title : "");
     } else if ((mm = hsh.match(/^simulazione\/(\d)/))) { path = "/simulazione/" + mm[1]; title = "Simulazione prova " + mm[1]; }
     else if (hsh === "guida") { path = "/guida"; title = "Come rispondere"; }
-    stat({ path: STAT_BASE + path, title: STAT_TITLE + title });
+    stat({ path: path, title: title });
   }
 
   // ---------------- Router ----------------
