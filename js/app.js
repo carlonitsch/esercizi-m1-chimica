@@ -372,6 +372,7 @@
     const out = h("div", { class: "sim-result" });
     m.append(h("div", { class: "row center" }, h("button", { class: "btn primary big", onclick: () => {
       clearInterval(timer);
+      if (!m.classList.contains("done")) stat({ path: "consegna-simulazione-" + which, title: "Simulazione prova " + which + " consegnata", event: true });
       m.classList.add("done");
       let ok = 0, tot = 0;
       for (const cd of cards) {
@@ -411,6 +412,26 @@
       h("p", {}, "Per le primitive non serve scrivere la costante: qualsiasi primitiva corretta va bene. Le parentesi aperte ]a,b[ si possono scrivere anche (a,b)."));
   }
 
+  // ---------------- Statistiche anonime (GoatCounter) ----------------
+  // Il sito ha un solo indirizzo: ogni capitolo, la guida e ciascuna simulazione
+  // vengono contati come pagine distinte; la consegna di una simulazione come evento.
+  const pendingStats = [];
+  function stat(o) {
+    const gc = window.goatcounter;
+    if (gc && typeof gc.count === "function") { try { gc.count(o); } catch (e) {} }
+    else if (document.readyState !== "complete") pendingStats.push(o);
+  }
+  window.addEventListener("load", () => { while (pendingStats.length) stat(pendingStats.shift()); });
+  function statPage(hsh) {
+    let mm, path = "/", title = "Indice";
+    if ((mm = hsh.match(/^cap\/(\d+)/))) {
+      const c = chapterByNum(+mm[1]);
+      path = "/cap/" + mm[1]; title = "Cap. " + mm[1] + (c ? " – " + c.title : "");
+    } else if ((mm = hsh.match(/^simulazione\/(\d)/))) { path = "/simulazione/" + mm[1]; title = "Simulazione prova " + mm[1]; }
+    else if (hsh === "guida") { path = "/guida"; title = "Come rispondere"; }
+    stat({ path: path, title: title });
+  }
+
   // ---------------- Router ----------------
   function route() {
     if (timer) { clearInterval(timer); timer = null; }
@@ -422,6 +443,7 @@
     else if (hsh === "guida") pageGuide();
     else pageHome();
     document.title = "Eserciziario · Matematica 1 (Chimica)";
+    statPage(hsh);
   }
   window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
   window.addEventListener("DOMContentLoaded", route);
