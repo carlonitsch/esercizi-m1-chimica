@@ -1,0 +1,121 @@
+// Capitolo 5 - Funzione potenza
+var T = String.raw;
+capitolo(5, [
+  // ---------------- Domande di teoria ----------------
+  { id: "5-teo-1", sec: "5.1", level: 1, tag: "teoria", type: "tf",
+    text: T`Se $n$ è pari, la radice $\sqrt[n]{a}$ è definita anche per $a<0$.`,
+    answer: false,
+    solution: [T`Per $n$ pari si ha $x^n\ge0$ per ogni $x$: nessun numero reale elevato alla $n$ dà un risultato negativo, quindi $\sqrt[n]{a}$ con $a<0$ non è definita.`] },
+
+  { id: "5-teo-2", sec: "5.1", level: 1, tag: "teoria", type: "mc",
+    text: T`Siano $a>0$, $m\in\mathbb Z$ e $n\in\mathbb N$, $n\ge1$. Per definizione $a^{m/n}$ è:`,
+    options: [T`$\sqrt[n]{a^m}$`, T`$\sqrt[m]{a^n}$`, T`$\dfrac{a^m}{n}$`, T`$\dfrac{m}{n}\,a$`],
+    correct: 0,
+    solution: [T`Per definizione $a^{m/n}=\sqrt[n]{a^m}$: il denominatore dell'esponente è l'indice della radice. Ad esempio $8^{2/3}=\sqrt[3]{64}=4$.`] },
+
+  { id: "5-teo-3", sec: "5.2", level: 1, tag: "teoria", type: "tf",
+    text: T`Se $n$ è dispari, la funzione $f(x)=x^n$ è strettamente crescente su tutto $\mathbb R$.`,
+    answer: true,
+    solution: [T`Per $n$ dispari $x^n$ è strettamente crescente su $\mathbb R$, è dispari e ha immagine $\mathbb R$.`] },
+
+  { id: "5-teo-4", sec: "5.2", level: 1, tag: "teoria", type: "mc",
+    text: T`La funzione $f(x)=x^4$, definita su $\mathbb R$, è:`,
+    options: [T`pari, con immagine $[0,+\infty[$`, T`dispari, con immagine $\mathbb R$`,
+              T`strettamente crescente su $\mathbb R$`, T`dispari, con immagine $[0,+\infty[$`],
+    correct: 0,
+    solution: [T`Con esponente pari: $(-x)^4=x^4$ (funzione pari), $x^4\ge0$ e ogni $y\ge0$ è raggiunto ($y=(\sqrt[4]y)^4$), quindi l'immagine è $[0,+\infty[$.`,
+               T`Non è monotona su $\mathbb R$: decresce su $]-\infty,0]$ e cresce su $[0,+\infty[$.`] },
+
+  { id: "5-teo-5", sec: "5.2", level: 1, tag: "teoria", type: "mc",
+    text: T`Siano $n$ pari e $a<0$. La disequazione $x^n>a$ è:`,
+    options: [T`verificata per ogni $x\in\mathbb R$`, T`impossibile`, T`verificata per $x>\sqrt[n]{a}$`, T`verificata per $-\sqrt[n]{-a}<x<\sqrt[n]{-a}$`],
+    correct: 0,
+    solution: [T`Per $n$ pari $x^n\ge0>a$ per ogni $x$: la disequazione è sempre verificata.`] },
+
+  // ---------------- Esercizi ----------------
+  { id: "5-1", sec: "5.1", level: 1, type: "num",
+    text: T`Calcolare $27^{2/3}$.`,
+    answer: "9",
+    solution: [T`$27^{2/3}=\sqrt[3]{27^2}=\left(\sqrt[3]{27}\right)^2=3^2=9$.`] },
+
+  { id: "5-2", sec: "5.1", level: 1, type: "num",
+    text: T`Calcolare $16^{-3/4}$.`,
+    answer: "1/8",
+    solution: [T`Esponente negativo: $16^{-3/4}=\dfrac{1}{16^{3/4}}$.`, T`$16^{3/4}=\left(\sqrt[4]{16}\right)^3=2^3=8$.`, T`Quindi $16^{-3/4}=\frac18$.`] },
+
+  { id: "5-3", sec: "5.1", level: 2, type: "num",
+    text: T`Calcolare $\sqrt[3]{-125}+32^{3/5}$.`,
+    answer: "3",
+    hints: [T`Per l'indice dispari $\sqrt[3]{-a}=-\sqrt[3]{a}$.`],
+    solution: [T`$\sqrt[3]{-125}=-\sqrt[3]{125}=-5$.`, T`$32^{3/5}=\left(\sqrt[5]{32}\right)^3=2^3=8$.`, T`Somma: $-5+8=3$.`] },
+
+  { id: "5-4", sec: "5.2", level: 1, type: "interval",
+    text: T`Risolvere la disequazione $x^3-8<0$.`,
+    answer: "]-inf,2[",
+    solution: [T`$x^3<8$.`, T`$x^3$ è strettamente crescente (esponente dispari): si può estrarre la radice cubica mantenendo il verso, $x<\sqrt[3]8=2$.`,
+               T`Soluzione: $x\in\,]-\infty,2[$.`] },
+
+  { id: "5-5", sec: "5.2", level: 1, type: "interval",
+    text: T`Risolvere la disequazione $x^4\le 16$.`,
+    answer: "[-2,2]",
+    solution: [T`Esponente pari e $16>0$: la soluzione è data dai valori interni $-\sqrt[4]{16}\le x\le\sqrt[4]{16}$.`,
+               T`$\sqrt[4]{16}=2$, quindi $x\in[-2,2]$.`] },
+
+  { id: "5-6", sec: "5.2", level: 2, tag: "esonero", type: "mc",
+    text: T`L'insieme delle soluzioni della disequazione $x^5+32\le 0$ è:`,
+    options: [T`$]-\infty,-2]$`, T`$[-2,2]$`, T`$[-2,+\infty[$`, T`l'insieme vuoto`],
+    correct: 0,
+    hints: [T`L'esponente è dispari: la funzione $x^5$ è strettamente crescente su $\mathbb R$.`],
+    solution: [T`$x^5\le-32$.`, T`Esponente dispari: $x\le\sqrt[5]{-32}=-\sqrt[5]{32}=-2$.`, T`Soluzione: $]-\infty,-2]$.`] },
+
+  { id: "5-7", sec: "5.2", level: 2, type: "interval",
+    text: T`Risolvere la disequazione $x^4>81$.`,
+    answer: "]-inf,-3[ U ]3,+inf[",
+    hints: [T`Esponente pari e secondo membro positivo: valori esterni.`],
+    solution: [T`$\sqrt[4]{81}=3$.`, T`Per $n$ pari e $a>0$: $x^n>a \iff x<-\sqrt[n]a$ oppure $x>\sqrt[n]a$.`,
+               T`Soluzione: $x\in\,]-\infty,-3[\,\cup\,]3,+\infty[$.`] },
+
+  { id: "5-8", sec: "5.2", level: 2, type: "interval",
+    text: T`Risolvere la disequazione $x^6+1>0$.`,
+    answer: "R",
+    hints: [T`Che segno ha $x^6$?`],
+    solution: [T`$x^6>-1$.`, T`Esponente pari: $x^6\ge0>-1$ per ogni $x$.`, T`La disequazione è verificata per ogni $x\in\mathbb R$.`] },
+
+  { id: "5-9", sec: "5.2", level: 2, type: "interval",
+    text: T`Risolvere la disequazione $2x^4+3<0$.`,
+    answer: "vuoto",
+    hints: [T`Isola $x^4$ e confronta con il segno del secondo membro.`],
+    solution: [T`$x^4<-\frac32$.`, T`Esponente pari: $x^4\ge0$ non è mai minore di un numero negativo.`, T`La disequazione è impossibile (insieme vuoto).`] },
+
+  { id: "5-10", sec: "5.2", level: 2, type: "interval",
+    text: T`Risolvere la disequazione $(x-1)^4\ge 16$.`,
+    answer: "]-inf,-1] U [3,+inf[",
+    hints: [T`Poni $t=x-1$ e risolvi $t^4\ge16$.`],
+    solution: [T`Con $t=x-1$: $t^4\ge16 \iff t\le-2$ oppure $t\ge2$ (esponente pari, valori esterni).`,
+               T`$x-1\le-2 \iff x\le-1$; $\;x-1\ge2 \iff x\ge3$.`, T`Soluzione: $x\in\,]-\infty,-1]\cup[3,+\infty[$.`] },
+
+  { id: "5-11", sec: "5.2", level: 3, type: "interval",
+    text: T`Risolvere la disequazione $x^4-5x^2+4<0$.`,
+    answer: "]-2,-1[ U ]1,2[",
+    hints: [T`Poni $y=x^2$ (con $y\ge0$) e ottieni una disequazione di secondo grado in $y$.`, T`Poi risolvi le disequazioni con la potenza pari $x^2$.`],
+    solution: [T`Con $y=x^2$: $y^2-5y+4<0$, radici $y=1$ e $y=4$, valori interni: $1<y<4$.`,
+               T`Torniamo a $x$: $1<x^2<4$, cioè $x^2>1$ e $x^2<4$.`,
+               T`$x^2>1 \iff x<-1$ o $x>1$; $\;x^2<4 \iff -2<x<2$.`,
+               T`Intersezione: $x\in\,]-2,-1[\,\cup\,]1,2[$.`] },
+
+  { id: "5-12", sec: "5.2", level: 3, type: "interval",
+    text: T`Risolvere la disequazione $x^6-9x^3+8\le 0$.`,
+    answer: "[1,2]",
+    hints: [T`Poni $y=x^3$: qui non serve alcuna condizione su $y$, perché $x^3$ assume tutti i valori reali.`],
+    solution: [T`Con $y=x^3$: $y^2-9y+8\le0$, radici $y=1$ e $y=8$, quindi $1\le y\le8$.`,
+               T`$1\le x^3\le 8$; l'esponente $3$ è dispari, quindi si estrae la radice cubica mantenendo i versi: $1\le x\le 2$.`,
+               T`Soluzione: $x\in[1,2]$.`] },
+
+  { id: "5-13", sec: "5.2", level: 3, type: "interval",
+    text: T`Risolvere la disequazione $x^5-4x^3\ge 0$.`,
+    answer: "[-2,0] U [2,+inf[",
+    hints: [T`Raccogli $x^3$ e studia il segno dei due fattori.`],
+    solution: [T`$x^5-4x^3=x^3(x^2-4)$.`, T`$x^3\ge0 \iff x\ge0$ (esponente dispari); $\;x^2-4\ge0 \iff x\le-2$ o $x\ge2$.`,
+               T`Tabella dei segni: il prodotto è $\ge0$ per $-2\le x\le 0$ (entrambi i fattori $\le0$) e per $x\ge2$ (entrambi $\ge0$).`,
+               T`Soluzione: $x\in[-2,0]\cup[2,+\infty[$.`] },
+]);

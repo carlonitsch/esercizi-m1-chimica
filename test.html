@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Verifica eserciziario</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
+<style>body{font:14px system-ui,sans-serif;margin:1.5rem}.e{color:#b3261e}.ok{color:#157a46}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Verifica automatica dell'eserciziario</h1>
+<p>Controlla: campi obbligatori, LaTeX componibile, risposte accettate dal correttore, generatori (200 estrazioni ciascuno).</p>
+<pre id="out">in corso…</pre>
+<script src="data/chapters.js"></script>
+<script>
+  const files = CAPITOLI.map((c) => "data/" + c.file + ".js").concat(["js/check.js", "js/generators.js"]);
+  const missing = [];
+  (async () => {
+    for (const f of files) await new Promise((res) => { const s = document.createElement("script"); s.src = f; s.onload = res; s.onerror = () => { missing.push(f); res(); }; document.body.append(s); });
+    run();
+  })();
+
+  function texErrors(html) {
+    const d = document.createElement("div"); d.innerHTML = Checker.safeHTML(html);
+    const dollars = (d.textContent.replace(/\\\$/g, "").match(/\$/g) || []).length;
+    const errs = [];
+    if (dollars % 2) errs.push("numero dispari di $");
+    renderMathInElement(d, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false,
+      errorCallback: (msg, e) => errs.push(String(e.message || msg).slice(0, 160)) });
+    d.querySelectorAll(".katex-error").forEach((x) => errs.push(x.getAttribute("title") || "katex-error"));
+    return errs;
+  }
+  function selfCheck(p) {
+    switch (p.type) {
+      case "mc": return Number.isInteger(p.correct) && p.correct >= 0 && p.correct < p.options.length ? null : "correct fuori range";
+      case "tf": return typeof p.answer === "boolean" ? null : "answer non booleano";
+      case "open": return null;
+      case "tuple": { const r = Checker.check(p, p.answer.join(", ")); return r.ok ? null : "tupla non accettata: " + (r.msg || ""); }
+      default: { const r = Checker.check(p, String(p.answer)); return r.ok ? null : "risposta non accettata da se stessa: " + (r.msg || ""); }
+    }
+  }
+  function validate(ex, where, chap) {
+    const errs = [];
+    const need = ["type", "text", "level"];
+    for (const k of need) if (ex[k] === undefined) errs.push("manca " + k);
+    if (chap && !chap.sections[ex.sec]) errs.push("sec sconosciuta " + ex.sec);
+    if (!(ex.solution && ex.solution.length)) errs.push("manca la soluzione");
+    const strings = [ex.text, ...(ex.hints || []), ...(ex.solution || []), ...(ex.options || [])];
+    const parts = ex.type === "multi" ? ex.parts : [ex];
+    for (const p of ex.type === "multi" ? ex.parts : []) strings.push(p.text, ...(p.options || []));
+    for (const s of strings) for (const e of texErrors(String(s))) errs.push("LaTeX: " + e + "  ⟵ " + String(s).slice(0, 80));
+    for (const p of parts) {
+      try { const e = selfCheck(p); if (e) errs.push(e + " [" + p.type + ": " + JSON.stringify(p.answer) + "]"); }
+      catch (e) { errs.push("errore nel correttore: " + e.message + " [" + JSON.stringify(p.answer) + "]"); }
+      // risposta sbagliata non deve passare
+      if (p.type === "num" && !String(p.answer).match(/Infinity|nonesiste/)) {
+        try { if (Checker.check(p, "(" + p.answer + ")*1.1+0.5").ok) errs.push("accetta una risposta sbagliata"); } catch (e) { }
+      }
+    }
+    return errs.map((e) => where + ": " + e);
+  }
+  function run() {
+    const out = [], seen = new Set();
+    if (missing.length) out.push("File mancanti: " + missing.join(", "));
+    let n = 0, byType = {};
+    for (const c of CAPITOLI) {
+      const list = ESERCIZI[c.num] || [];
+      for (const ex of list) {
+        n++; byType[ex.type] = (byType[ex.type] || 0) + 1;
+        if (seen.has(ex.id)) out.push(ex.id + ": id duplicato"); seen.add(ex.id);
+        out.push(...validate(ex, ex.id, c));
+      }
+    }
+    let g = 0;
+    for (const gen of GENERATORI) {
+      for (let s = 1; s <= 200; s++) {
+        let seed = s * 7919; const rng = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+        let ex; try { ex = gen.make(rng); } catch (e) { out.push("gen " + gen.key + " seed " + s + ": eccezione " + e.message); continue; }
+        g++;
+        const errs = validate(Object.assign({ sec: gen.sec }, ex), "gen " + gen.key + "#" + s, CAPITOLI.find((c) => c.num === gen.chapter));
+        out.push(...errs);
+      }
+    }
+    const summary = "Esercizi: " + n + " " + JSON.stringify(byType) + "\nEstrazioni dai generatori: " + g + "\n" +
+      CAPITOLI.map((c) => "cap " + c.num + ": " + (ESERCIZI[c.num] || []).length).join("  ") + "\n\n";
+    const el = document.getElementById("out");
+    el.textContent = summary + (out.length ? "PROBLEMI (" + out.length + "):\n" + [...new Set(out)].join("\n") : "Nessun problema.");
+    el.className = out.length ? "e" : "ok";
+    window.TEST_RESULT = { n, g, problems: [...new Set(out)] };
+  }
+</script>
+</body>
+</html>
